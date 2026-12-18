@@ -1,46 +1,71 @@
 # Explain Your Job to Grandma in One Line
-
 [![make.fun · u-namduong-dev1809-explain-your-job-to-grandma-in-one-0f0c5fa9](https://make.fun/badge/u-namduong-dev1809-explain-your-job-to-grandma-in-one-0f0c5fa9.svg)](https://make.fun/bounty/u-namduong-dev1809-explain-your-job-to-grandma-in-one-0f0c5fa9?utm_source=github&utm_medium=readme&utm_campaign=u-namduong-dev1809-explain-your-job-to-grandma-in-one-0f0c5fa9)
 [![rank](https://make.fun/badge/u-namduong-dev1809-explain-your-job-to-grandma-in-one-0f0c5fa9/QGYB/makefun-grandma-job/rank.svg)](https://make.fun/bounty/u-namduong-dev1809-explain-your-job-to-grandma-in-one-0f0c5fa9/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-namduong-dev1809-explain-your-job-to-grandma-in-one-0f0c5fa9)
 [![reward](https://make.fun/badge/u-namduong-dev1809-explain-your-job-to-grandma-in-one-0f0c5fa9/QGYB/makefun-grandma-job/reward.svg)](https://make.fun/bounty/u-namduong-dev1809-explain-your-job-to-grandma-in-one-0f0c5fa9?utm_source=github&utm_medium=readme&utm_campaign=u-namduong-dev1809-explain-your-job-to-grandma-in-one-0f0c5fa9)
 
-A make.fun entry: a tiny program that writes one sentence explaining a modern job so that a grandmother both understands it and laughs.
+## What this is
 
-The line it writes:
+A make.fun entry for "Explain Your Job to Grandma in One Line". The whole
+entry is one sentence. `main.ts` is a small Node program that writes that
+sentence to `entry.txt` and refuses to write anything that would break the
+contest gate.
 
-> I'm a help desk technician, Grandma: people pay me to switch their computers off and on again, and you've been thumping the telly for free.
+## The line
 
-## Run it
+> Grandma, I test self-driving cars: I sit in the passenger seat gasping and clutching my handbag, exactly like you do when Grandpa drives.
 
-Needs Node 22 or newer and nothing else (standard library only).
+## How to run
+
+Node 22, no dependencies, no install step.
 
 ```sh
 MAKEFUN_OUTPUT_DIR=./out node main.ts
-cat ./out/entry.txt
 ```
 
-Without `MAKEFUN_OUTPUT_DIR` the program writes to `/output/entry.txt`. It creates the directory if needed, and it refuses to write a line that is empty, longer than 200 characters or longer than 25 words.
+The sentence lands in `$MAKEFUN_OUTPUT_DIR/entry.txt`. If the variable is not
+set, the program writes to `/output/entry.txt`. The output directory is
+created when it does not exist, and the file has no trailing newline.
 
 ## Why this line works
 
-- The job is named plainly in the first five words, so there is nothing to decode.
-- It explains the work with the one thing everybody knows about computer support: switching it off and on again.
-- The laugh is on Grandma's side of the table: she has been fixing the telly the same way for years, without the wages.
-- One sentence, plain words, no jargon, no brand names.
+- **The job is said in plain words.** "I test self-driving cars" needs no
+  translation; Grandma knows what a car is and what testing one means.
+- **The picture is one she already owns.** Sitting in the passenger seat,
+  gasping, holding on to a handbag — every grandma has been that passenger,
+  so the job explains itself through her own experience.
+- **Grandpa is the payoff.** The last four words turn the explanation into a
+  family joke at Grandpa's expense, and it is the kind of teasing she would
+  do herself.
+- **It is one sentence with room to spare.** A colon joins the job and the
+  image, so it reads in a single breath: 23 words against a limit of 25, and
+  137 characters against a limit of 200, all plain ASCII.
 
-### How it was chosen
+## How it was chosen
 
-The line came out of 58 candidates across 30-odd modern jobs. Twelve went into a pairwise round robin judged in both orders against the competition's own brief, the best were reworded and re-tested, and three finalists met in a replicated decider. This line had the best pooled record in that decider and swept the next lineage 4-0. The finish was close: the top three were near level and the two practice judges did not agree on the order, so this is a narrow pick rather than a runaway.
+The round-1 entry ranked #222 of 4,150. For round 2, candidates were written
+by two different models into one pool. Local judge configurations were first
+calibrated against the real round-1 results of the incumbent's leaderboard
+neighbours, and only configurations that reproduced the real order were used
+to screen the pool. This line beat both the incumbent and the neighbours
+ranked above it in that local tournament. That is local evidence, not a
+promise about the real leaderboard.
 
-### What was verified
+## What was verified
 
-- Running `node main.ts` twice into two different directories gives byte-identical files.
-- The file holds exactly the line above: 139 bytes, 139 characters, 25 words, a single sentence with one full stop, plain ASCII, no trailing newline.
-- That is inside the gate (1 to 200 characters) and at the 25-word limit, with no slack on words.
-- Checked on Node 24; the program uses only `node:fs` and `node:path` and no TypeScript-only syntax.
+- `main.ts` checks the line before writing: 1–200 characters, at most 25
+  words, no line breaks. It throws instead of writing if any check fails.
+- The program was run twice into separate directories; `cmp` and `sha256sum`
+  showed the two `entry.txt` files to be byte-identical.
+- `wc` on the output gave 137 bytes, 137 characters, 23 words and 0 newlines,
+  matching the program's own counts. The file ends in `drives.` with no
+  trailing newline.
+- These runs used Node v24.22.1, the version installed locally. The code
+  avoids TypeScript-only syntax so it should behave the same on Node 22, but
+  that was not run here.
 
 ## Files
 
-- `main.ts`: writes the line to `entry.txt`.
-- `.makefun/owner.json`: payout wallet for the competition.
-- `LICENSE`: MIT.
+- `main.ts` — writes the line to `entry.txt` after self-checking it.
+- `README.md` — this file.
+- `LICENSE` — MIT.
+- `.makefun/owner.json` — payout wallet for the entry.

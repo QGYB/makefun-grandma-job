@@ -1,43 +1,51 @@
-// make.fun entry: "Explain Your Job to Grandma in One Line".
-// Writes one sentence to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output/entry.txt).
-// Node 22, standard library only.
+// Explain Your Job to Grandma in One Line — make.fun entry.
+// Writes a single sentence to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output/entry.txt).
+// Plain JavaScript on purpose: Node 22 standard library only, no TypeScript-only syntax.
 
 const fs = require("node:fs");
 const path = require("node:path");
 
-// The line: a help desk technician explained through something Grandma already does.
 const LINE =
-  "I'm a help desk technician, Grandma: people pay me to switch their computers off and on again, and you've been thumping the telly for free.";
+  "Grandma, I test self-driving cars: I sit in the passenger seat gasping and clutching my handbag, exactly like you do when Grandpa drives.";
 
-const MAX_CHARS = 200;
 const MAX_WORDS = 25;
+const MIN_CHARS = 1;
+const MAX_CHARS = 200;
 
 function countWords(text) {
-  return text.trim().split(/\s+/).filter(Boolean).length;
+  const trimmed = text.trim();
+  if (trimmed === "") return 0;
+  return trimmed.split(/\s+/).length;
 }
 
-function selfCheck(text) {
-  const chars = Array.from(text).length;
+function countChars(text) {
+  // Count code points rather than UTF-16 units, so the limit means what a reader expects.
+  return Array.from(text).length;
+}
+
+function checkGate(text) {
   const words = countWords(text);
-  if (text.trim().length === 0) {
-    throw new Error("entry is empty or only whitespace");
-  }
-  if (chars < 1 || chars > MAX_CHARS) {
-    throw new Error("entry must be 1-" + MAX_CHARS + " characters, got " + chars);
+  const chars = countChars(text);
+  if (chars < MIN_CHARS || chars > MAX_CHARS) {
+    throw new Error("entry has " + chars + " characters; allowed range is " + MIN_CHARS + "-" + MAX_CHARS);
   }
   if (words > MAX_WORDS) {
-    throw new Error("entry must be at most " + MAX_WORDS + " words, got " + words);
+    throw new Error("entry has " + words + " words; the limit is " + MAX_WORDS);
   }
-  return { chars: chars, words: words };
+  if (/[\r\n]/.test(text)) {
+    throw new Error("entry must be a single line with no line breaks");
+  }
+  return { words: words, chars: chars };
 }
 
 function main() {
-  const stats = selfCheck(LINE);
+  const counts = checkGate(LINE);
   const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
   fs.mkdirSync(outDir, { recursive: true });
   const outFile = path.join(outDir, "entry.txt");
-  fs.writeFileSync(outFile, LINE, { encoding: "utf8" });
-  console.log("wrote " + outFile + " (" + stats.words + " words, " + stats.chars + " characters)");
+  // No trailing newline: the file holds the sentence and nothing else.
+  fs.writeFileSync(outFile, LINE, "utf8");
+  console.log("wrote " + outFile + " (" + counts.words + " words, " + counts.chars + " characters)");
 }
 
 main();
